@@ -32,17 +32,22 @@ def process_email(email_id: str, gmail_service: GmailService,
     logger.debug("Retrieved text: " + text)
     logger.debug("Retrieved HTML: " + html)
 
-    operation_type = parser_factory.get_operation_type(text)
+    entity = parser_factory.get_entity(text)
+    logger.info(f'Selected entity: {entity}')
+
+    if not entity:
+        raise Exception('Could not determine entity of the email.')
+
+    operation_type = parser_factory.get_operation_type(text, entity)
     logger.info(f'Selected operation type: {operation_type}')
 
     if not operation_type:
         raise Exception('Could not determine operation type of the email.')
 
-    parser = parser_factory.get_parser(operation_type)
+    parser = parser_factory.get_parser(entity, operation_type)
     data = parser.parse(html)
 
-    schema_path = f'src/schemas/{operation_type.name.lower()}.json'
-    validator = ValidatorService(schema_path)
+    validator = ValidatorService(parser.get_schema_path())
 
     logger.debug('Processed data:', data)
 

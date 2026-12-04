@@ -54,6 +54,12 @@ class TransferParser(BaseParser):
             })
         return result
 
+    def get_schema_path(self) -> str:
+        """
+        Returns the path of the JSON schema used to validate BAC transfers.
+        """
+        return 'src/schemas/transfer.json'
+
     def get_mapper_schema(self) -> Dict[str, Any]:
         """
         Returns the schema for the JsonMapperService.

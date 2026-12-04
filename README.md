@@ -5,6 +5,7 @@ Capital Focus is a tool that automates the extraction of financial transactions 
 ## Features
 
 - **Automated Email Monitoring**: Scans Gmail for new transaction notifications.
+- **Multi-Entity Support**: Identifies the sending bank from the forwarded sender line, currently Kash and BAC.
 - **Intelligent Classification**: Distinguishes between transactions and transfers based on email content.
 - **Accurate Data Extraction**: Uses regex-based parsers to extract amounts, dates, commerce details, and reference numbers.
 - **Data Validation**: Ensures all extracted information adheres to predefined JSON schemas.
@@ -17,7 +18,9 @@ Capital Focus is a tool that automates the extraction of financial transactions 
 - `src/services/gmail.py`: Manages Gmail API authentication and email operations.
 - `src/services/teable.py`: Handles interactions with the Teable REST API.
 - `src/parsers/`: Contains logic to identify and extract data from various email formats.
-- `src/schemas/`: Defines the structure for validated transaction and transfer data.
+  - `src/parsers/entities/bac/`: BAC transaction and transfer parsers.
+  - `src/parsers/entities/kash/`: Kash transfer parser.
+- `src/schemas/`: Defines the structure for validated data: `transaction.json` and `transfer.json` for BAC, and `kash_transfer.json` for Kash.
 - `src/utils/`: Includes utility functions for text normalization, date formatting, and HTML processing.
 
 ## Prerequisites
@@ -81,21 +84,26 @@ The application follows a systematic process to handle financial notifications:
 
 1. **Fetch**: Retrieves emails with the `label:job-new` label.
 2. **Process**:
-   - Normalizes text and identifies the operation type (Transaction or Transfer).
+   - Identifies the sending entity from the forwarded `From:` line: Kash (`no-reply@kashlatam.com`) or BAC (`NotificacionBAC@baccredomatic.cr`).
+   - Determines the operation type (Transaction or Transfer); Kash notifications are always treated as transfers.
    - Extracts relevant fields using BeautifulSoup and regular expressions.
-   - Validates the extracted data against the appropriate JSON schema.
+   - Validates the extracted data against the JSON schema declared by the selected parser.
 3. **Store**: Sends the validated data to the configured Teable table.
 4. **Organize**: Moves successfully processed emails to `Job/Processed` and emails with errors to `Job/Error`.
 
 ```mermaid
 graph TD
-    A[Gmail: job-new] --> B{Operation Type?}
-    B -->|Transaction| C[Transaction Parser]
-    B -->|Transfer| D[Transfer Parser]
-    C --> E[Validator]
-    D --> E[Validator]
-    E -->|Valid| F[Teable API]
-    E -->|Invalid| G[Error Handling]
-    F --> H[Gmail: Job/Processed]
-    G --> I[Gmail: Job/Error]
+    A[Gmail: job-new] --> B{Entity?}
+    B -->|Kash| C[Kash Transfer Parser]
+    B -->|BAC| D{Operation Type?}
+    B -->|Unknown| I[Error Handling]
+    D -->|Transaction| E[Transaction Parser]
+    D -->|Transfer| F[Transfer Parser]
+    C --> G[Validator]
+    E --> G
+    F --> G
+    G -->|Valid| H[Teable API]
+    G -->|Invalid| I
+    H --> J[Gmail: Job/Processed]
+    I --> K[Gmail: Job/Error]
 ```
