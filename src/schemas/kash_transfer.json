@@ -1,0 +1,27 @@
+{
+    "type": "object",
+    "properties": {
+        "date": {
+            "type": "string"
+        },
+        "amount": {
+            "type": "number"
+        },
+        "recipient": {
+            "type": "string"
+        },
+        "concept": {
+            "type": "string"
+        },
+        "transactionType": {
+            "type": "string"
+        }
+    },
+    "required": [
+        "date",
+        "amount",
+        "recipient",
+        "concept",
+        "transactionType"
+    ]
+}

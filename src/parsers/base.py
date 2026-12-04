@@ -27,6 +27,15 @@ class BaseParser(ABC):
             A dictionary representing the mapping schema.
         """
 
+    @abstractmethod
+    def get_schema_path(self) -> str:
+        """
+        Returns the path of the JSON schema used to validate parsed data.
+
+        Returns:
+            The schema file path.
+        """
+
     def mapper(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """
         Maps the parsed data to a unified format.

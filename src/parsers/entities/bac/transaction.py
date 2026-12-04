@@ -49,6 +49,12 @@ class TransactionParser(BaseParser):
                     data[key] = value
         return data
 
+    def get_schema_path(self) -> str:
+        """
+        Returns the path of the JSON schema used to validate BAC transactions.
+        """
+        return 'src/schemas/transaction.json'
+
     def get_mapper_schema(self) -> Dict[str, Any]:
         """
         Returns the schema for the JsonMapperService.
